@@ -6,6 +6,7 @@ query getProfile($id: uuid!) {
     email
     phone
     profile_picture
+    preferred_language
     telegram_chat_id
     telegram_user_name
     connect_telegram_url

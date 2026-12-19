@@ -1,8 +1,10 @@
 <script lang="ts">
+  import { browser } from "$app/environment";
   import { Toaster, toast } from "svelte-sonner";
   import { page, navigating } from "$app/stores";
   import { goto } from "$app/navigation";
   import { authStore } from "$lib/stores/auth.svelte.js";
+  import { resetLanguageSync, syncLocaleWithAccount } from "$lib/stores/language.svelte.js";
   import { _ } from "svelte-i18n";
 
   let { children } = $props();
@@ -27,6 +29,15 @@
     if (!authStore.isAuthenticated) {
       goto("/onboarding/signin");
     }
+  });
+
+  $effect(() => {
+    if (!browser) return;
+    if (!authStore.isAuthenticated) {
+      resetLanguageSync();
+      return;
+    }
+    void syncLocaleWithAccount();
   });
 </script>
 

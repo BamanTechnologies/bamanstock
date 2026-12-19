@@ -6,7 +6,8 @@
   import { authStore } from "$lib/stores/auth.svelte.js";
   import { useProfile } from "$lib/stores/profile.svelte.js";
   import { _, locale } from "svelte-i18n";
-  import { setLocale, localeAbbr } from "$lib/i18n/index.js";
+  import { localeAbbr } from "$lib/i18n/index.js";
+  import { updateLocale } from "$lib/stores/language.svelte.js";
   import NotificationBell from "$lib/components/notification/NotificationBell.svelte";
 
   const profile = useProfile();
@@ -59,7 +60,7 @@
                 <button
                   type="button"
                   class="w-full text-left px-4 py-2.5 text-sm transition-colors hover:bg-muted {$locale === opt.value ? 'text-[#4DA0E6] font-medium' : 'text-foreground'}"
-                  onclick={() => { setLocale(opt.value); showLangDropdown = false; }}
+                  onclick={() => { updateLocale(opt.value); showLangDropdown = false; }}
                 >
                   <span class="text-xs font-mono text-muted-foreground mr-2">{opt.abbr}</span>{opt.label}
                 </button>

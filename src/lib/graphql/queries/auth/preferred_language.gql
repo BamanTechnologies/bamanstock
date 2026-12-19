@@ -1,0 +1,6 @@
+query getAccountPreferredLanguage($id: uuid!) {
+  profile: account_users_by_pk(id: $id) {
+    id
+    preferred_language
+  }
+}

@@ -17,6 +17,7 @@
   import ARCHIVE_ORDER from "$graphql/mutation/order/archive.gql";
   import { _ } from "svelte-i18n";
   import OrderDetailsModal from "$lib/components/merchant/OrderDetailsModal.svelte";
+  import { languageLabel } from "$lib/stores/language.svelte.js";
 
   const customerId = $derived($page.params.id ?? "");
 
@@ -398,6 +399,9 @@
               </span>
               <span class="text-xs sm:text-sm text-muted-foreground">
                 {customerDetail.address ?? "-"}
+              </span>
+              <span class="text-xs sm:text-sm text-muted-foreground">
+                {$_('settingsLanguage')}: {languageLabel(customerDetail.preferred_language)}
               </span>
             </div>
           {:else}

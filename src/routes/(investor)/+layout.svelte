@@ -13,7 +13,8 @@
   import { goto } from "$app/navigation";
   import { themeStore } from "$lib/stores/theme.svelte.js";
   import { _, locale } from "svelte-i18n";
-  import { setLocale, localeAbbr } from "$lib/i18n/index.js";
+  import { localeAbbr } from "$lib/i18n/index.js";
+  import { updateLocale } from "$lib/stores/language.svelte.js";
   import { authStore } from "$lib/stores/auth.svelte.js";
   import { useProfile } from "$lib/stores/profile.svelte.js";
   import { ensurePushNotifications } from "$lib/notification/push-notification.js";
@@ -157,7 +158,7 @@
                   <button
                     type="button"
                     class="w-full text-left px-4 py-2.5 text-sm transition-colors hover:bg-gray-50 dark:hover:bg-white/5 {$locale === opt.value ? 'text-[#4DA0E6] font-medium' : 'text-gray-700 dark:text-gray-300'}"
-                    onclick={() => { setLocale(opt.value); showLanguageDropdown = false; }}
+                    onclick={() => { updateLocale(opt.value); showLanguageDropdown = false; }}
                   >
                     <span class="mr-2 font-mono text-xs text-gray-400">{opt.abbr}</span>{opt.label}
                   </button>
