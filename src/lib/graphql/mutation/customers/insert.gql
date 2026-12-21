@@ -1,0 +1,6 @@
+# An investor adds a customer to one of their companies (and, optionally, one of its branches).
+mutation insertCustomer($object: customers_insert_input!) {
+  insert_customers_one(object: $object) {
+    id
+  }
+}

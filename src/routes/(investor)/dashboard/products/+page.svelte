@@ -6,6 +6,7 @@
   import Icon from "$lib/components/ui/Icon/index.js";
   import EmptyState from "$lib/components/investor/EmptyState.svelte";
   import CreateProductModal from "$lib/components/investor/CreateProductModal.svelte";
+  import ProductTypesModal from "$lib/components/investor/ProductTypesModal.svelte";
   import ConfirmModal from "$lib/components/ui/ConfirmModal.svelte";
   import { goto } from "$app/navigation";
   import { page } from "$app/stores";
@@ -38,6 +39,9 @@
   let refetchTrigger = $state(0);
 
   let isCreateModalOpen = $state(false);
+  let isTypesModalOpen = $state(false);
+  /** Bumped when product types change, so the type filter reloads. */
+  let typesVersion = $state(0);
   let editingProductId = $state("");
   let isDeleteModalOpen = $state(false);
   let deletingProduct = $state<any>(null);
@@ -158,11 +162,13 @@
   });
 
   $effect(() => {
+    void typesVersion;
     const client = getAuthClient("investor");
     client
       .query<{ product_types: Array<{ id: string; name: string }> }>({
         query: PRODUCT_TYPE_QUERY,
         variables: { limit: 100, offset: 0, filter: {} },
+        fetchPolicy: "network-only",
       })
       .then((r) => {
         productTypes = r.data?.product_types ?? [];
@@ -341,7 +347,11 @@
 </script>
 
 <div class="flex-1 p-6 space-y-6">
-  <div class="flex items-center justify-end">
+  <div class="flex items-center justify-end gap-3">
+    <Button variant="outline" class="border-[#4DA0E6] text-[#4DA0E6] hover:bg-[#4DA0E6]/10" onclick={() => (isTypesModalOpen = true)}>
+      <Icon iconName="icon/tag" size={16} class="mr-2" />
+      {$_("productTypesTitle")}
+    </Button>
     <Button
       class="bg-[#4DA0E6] text-white hover:bg-[#3d8fd4]"
       disabled={activeTab === "archived" || subscriptionLocked}
@@ -718,3 +728,5 @@
     100% { transform: translateX(100%); }
   }
 </style>
+
+<ProductTypesModal bind:isOpen={isTypesModalOpen} onChange={() => typesVersion++} />

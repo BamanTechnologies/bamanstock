@@ -12,6 +12,12 @@ query getCustomers(
     phone_number
     address
     created_at
+    company_customers {
+      branch
+      branchByBranch {
+        name
+      }
+    }
     total_orders: orders_aggregate(where: $ordersFilter) {
       aggregate {
         count

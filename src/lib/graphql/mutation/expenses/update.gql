@@ -1,0 +1,6 @@
+# Edits an expense, or archives / restores it (`is_deleted`).
+mutation updateExpense($id: uuid!, $set: expenses_set_input!) {
+  update_expenses_by_pk(pk_columns: { id: $id }, _set: $set) {
+    id
+  }
+}

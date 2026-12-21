@@ -1,0 +1,55 @@
+# Credits of the investor's companies, with the headline totals.
+query getCredits($limit: Int, $offset: Int, $filter: credits_bool_exp!, $active: credits_bool_exp!) {
+  credits(limit: $limit, offset: $offset, where: $filter, order_by: [{ due_date: asc }, { id: asc }]) {
+    id
+    created_at
+    customer_id
+    company
+    amount
+    paid_amount
+    outstanding_amount
+    status
+    due_date
+    note
+    is_deleted
+    customer {
+      first_name
+      last_name
+      phone_number
+    }
+    companyByCompany {
+      name
+    }
+    merchant {
+      first_name
+      last_name
+    }
+    investor {
+      first_name
+      last_name
+    }
+  }
+  total: credits_aggregate(where: $filter) {
+    aggregate {
+      count
+    }
+  }
+  summary: credits_aggregate(where: $active) {
+    aggregate {
+      count
+      sum {
+        amount
+        paid_amount
+        outstanding_amount
+      }
+    }
+  }
+  late: credits_aggregate(where: { _and: [$active, { status: { _in: ["deadline_passed", "critical"] } }] }) {
+    aggregate {
+      count
+      sum {
+        outstanding_amount
+      }
+    }
+  }
+}

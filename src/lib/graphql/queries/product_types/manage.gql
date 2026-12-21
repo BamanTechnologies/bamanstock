@@ -1,0 +1,37 @@
+# Product types of the investor's companies' merchants, with who owns each and how much uses it,
+# plus the merchants a new type can be added for.
+query getManagedProductTypes {
+  product_types(order_by: [{ name: asc }, { created_at: asc }]) {
+    id
+    name
+    merchant_id
+    merchant {
+      first_name
+      last_name
+      branchByBranch {
+        name
+        companyByCompany {
+          name
+        }
+      }
+    }
+    products_aggregate {
+      aggregate {
+        count
+      }
+    }
+    stocks_aggregate {
+      aggregate {
+        count
+      }
+    }
+  }
+  merchant(order_by: { first_name: asc }) {
+    id
+    first_name
+    last_name
+    branchByBranch {
+      name
+    }
+  }
+}

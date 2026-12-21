@@ -7,6 +7,9 @@
   import { page } from "$app/stores";
   import { goto } from "$app/navigation";
   import SendSmsModal from "$lib/components/investor/SendSmsModal.svelte";
+  import CustomerFormModal from "$lib/components/investor/CustomerFormModal.svelte";
+  import CreditFormModal from "$lib/components/investor/CreditFormModal.svelte";
+  import CustomerBranchCard from "$lib/components/investor/CustomerBranchCard.svelte";
   import { getAuthClient } from "$graphql/client.ts";
   import CUSTOMER_DETAIL_QUERY from "$graphql/queries/customers/detail/detail.gql";
   import CUSTOMER_ORDERS_QUERY from "$graphql/queries/customers/detail/customer_orders.gql";
@@ -27,6 +30,8 @@
   const tabs = ["Orders", "Payments", "Waight Lists"];
 
   let isSmsModalOpen = $state(false);
+  let isEditModalOpen = $state(false);
+  let isCreditModalOpen = $state(false);
   let detailRefetchTrigger = $state(0);
 
   function handleBack() {
@@ -411,6 +416,24 @@
       </div>
       <div class="flex items-center gap-3">
         <Button
+          variant="outline"
+          class="border-[#4DA0E6] text-[#4DA0E6] text-xs sm:text-base hover:bg-[#4DA0E6]/10"
+          disabled={!customerDetail}
+          onclick={() => (isCreditModalOpen = true)}
+        >
+          <Icon iconName="icon/hand-coins" size={16} class="mr-2" />
+          {$_('creditAddTitle')}
+        </Button>
+        <Button
+          variant="outline"
+          class="border-border text-foreground text-xs sm:text-base"
+          disabled={!customerDetail}
+          onclick={() => (isEditModalOpen = true)}
+        >
+          <Icon iconName="icon/edit" size={16} class="mr-2" />
+          {$_('customerFormEdit')}
+        </Button>
+        <Button
           class="bg-[var(--primary-blue)] text-white text-xs sm:text-base hover:opacity-90"
           onclick={() => (isSmsModalOpen = true)}
         >
@@ -420,6 +443,11 @@
       </div>
     </div>
   </div>
+
+  <!-- Which branch the customer belongs to (only that branch's merchants see them). -->
+  {#if customerId}
+    <CustomerBranchCard {customerId} />
+  {/if}
 
   <!-- KPI Cards -->
   <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -765,6 +793,17 @@
 <SendSmsModal
   bind:isOpen={isSmsModalOpen}
   customerIds={[customerId]}
+  onSuccess={() => detailRefetchTrigger++}
+/>
+
+<CreditFormModal
+  bind:isOpen={isCreditModalOpen}
+  customer={customerDetail ? { id: customerDetail.id, first_name: customerDetail.first_name, last_name: customerDetail.last_name, phone_number: customerDetail.phone_number } : null}
+/>
+
+<CustomerFormModal
+  bind:isOpen={isEditModalOpen}
+  customer={customerDetail}
   onSuccess={() => detailRefetchTrigger++}
 />
 

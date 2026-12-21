@@ -76,6 +76,8 @@
     { title: $_('navDashboard'), icon: "icon/layout-grid", href: "/dashboard" },
     { title: $_('navMerchants'), icon: "icon/users",        href: "/dashboard/merchants" },
     { title: $_('navCustomers'), icon: "icon/user",         href: "/dashboard/customers" },
+    { title: $_('navCredits'),   icon: "icon/hand-coins",    href: "/dashboard/credits" },
+    { title: $_('navExpenses'),  icon: "icon/receipt",       href: "/dashboard/expenses" },
     { title: $_('navLocation'),  icon: "icon/map-pin",      href: "/dashboard/location" },
     { title: $_('navProducts'),  icon: "icon/shopping-bag",      href: "/dashboard/products" },
     { title: $_('navStock'),     icon: "icon/box",           href: "/dashboard/stock" },
