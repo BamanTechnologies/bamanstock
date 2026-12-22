@@ -279,5 +279,8 @@
   "productTypeName": "Maqaa",
   "customerBranchTitle": "Damee",
   "customerBranchAssign": "Damee ramadi",
-  "customerWithoutBranch": "Damee malee"
+  "customerWithoutBranch": "Damee malee",
+  "tabMerchantReports": "Gabaasa Daldaltootaa",
+  "mreportPayments": "Kaffaltiilee",
+  "mreportCustomer": "Maamila"
 }

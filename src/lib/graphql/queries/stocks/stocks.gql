@@ -14,6 +14,14 @@ query fetchInvestorStocks(
     expiry_date
     unit
     attributes
+    model_number
+    country
+    thickness
+    color
+    figure
+    productTypeByProductType {
+      name
+    }
     product {
       id
       name

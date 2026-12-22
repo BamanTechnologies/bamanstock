@@ -24,6 +24,9 @@ query CustomerDetailActivity(
     unit
     order_items(order_by: [{ created_at: asc }, { id: asc }]) {
       stock_id
+      product {
+        name
+      }
       stock {
         unit
         type
@@ -34,6 +37,12 @@ query CustomerDetailActivity(
         color
         figure
         thickness
+        productTypeByProductType {
+          name
+        }
+        product {
+          name
+        }
       }
     }
     stock {
@@ -46,6 +55,12 @@ query CustomerDetailActivity(
       color
       figure
       thickness
+      productTypeByProductType {
+        name
+      }
+      product {
+        name
+      }
     }
   }
   orders_count: orders_aggregate(
