@@ -13,7 +13,8 @@
   import { goto } from "$app/navigation";
   import { themeStore } from "$lib/stores/theme.svelte.js";
   import { _, locale } from "svelte-i18n";
-  import { setLocale, localeAbbr } from "$lib/i18n/index.js";
+  import { localeAbbr } from "$lib/i18n/index.js";
+  import { updateLocale } from "$lib/stores/language.svelte.js";
   import { authStore } from "$lib/stores/auth.svelte.js";
   import { useProfile } from "$lib/stores/profile.svelte.js";
   import { ensurePushNotifications } from "$lib/notification/push-notification.js";
@@ -75,6 +76,8 @@
     { title: $_('navDashboard'), icon: "icon/layout-grid", href: "/dashboard" },
     { title: $_('navMerchants'), icon: "icon/users",        href: "/dashboard/merchants" },
     { title: $_('navCustomers'), icon: "icon/user",         href: "/dashboard/customers" },
+    { title: $_('navCredits'),   icon: "icon/hand-coins",    href: "/dashboard/credits" },
+    { title: $_('navExpenses'),  icon: "icon/receipt",       href: "/dashboard/expenses" },
     { title: $_('navLocation'),  icon: "icon/map-pin",      href: "/dashboard/location" },
     { title: $_('navProducts'),  icon: "icon/shopping-bag",      href: "/dashboard/products" },
     { title: $_('navStock'),     icon: "icon/box",           href: "/dashboard/stock" },
@@ -157,7 +160,7 @@
                   <button
                     type="button"
                     class="w-full text-left px-4 py-2.5 text-sm transition-colors hover:bg-gray-50 dark:hover:bg-white/5 {$locale === opt.value ? 'text-[#4DA0E6] font-medium' : 'text-gray-700 dark:text-gray-300'}"
-                    onclick={() => { setLocale(opt.value); showLanguageDropdown = false; }}
+                    onclick={() => { updateLocale(opt.value); showLanguageDropdown = false; }}
                   >
                     <span class="mr-2 font-mono text-xs text-gray-400">{opt.abbr}</span>{opt.label}
                   </button>

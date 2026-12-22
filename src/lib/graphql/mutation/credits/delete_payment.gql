@@ -1,0 +1,5 @@
+mutation deleteCreditPayment($id: uuid!) {
+  delete_credit_payments_by_pk(id: $id) {
+    id
+  }
+}

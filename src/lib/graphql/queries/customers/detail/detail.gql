@@ -5,6 +5,7 @@ query getCustomerDetail($id: uuid!) {
     last_name
     address
     phone_number
+    preferred_language
     total_orders: orders_aggregate(where: { is_deleted: { _eq: false } }) {
       aggregate {
         count

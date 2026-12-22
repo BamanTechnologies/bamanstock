@@ -1,0 +1,17 @@
+query getCreditPayments($creditId: uuid!) {
+  credit_payments(where: { credit_id: { _eq: $creditId } }, order_by: [{ created_at: desc }, { id: desc }]) {
+    id
+    amount
+    payment_method
+    note
+    created_at
+    merchant {
+      first_name
+      last_name
+    }
+    investor {
+      first_name
+      last_name
+    }
+  }
+}

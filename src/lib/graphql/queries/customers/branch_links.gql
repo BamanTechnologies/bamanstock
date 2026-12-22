@@ -1,0 +1,15 @@
+# Which branch the customer belongs to in each of the investor's companies, and the branches to choose from.
+query getCustomerBranchLinks($customerId: uuid!) {
+  company_customer(where: { customer: { _eq: $customerId } }, order_by: { created_at: asc }) {
+    id
+    branch
+    companyByCompany {
+      id
+      name
+      branches(order_by: { name: asc }) {
+        id
+        name
+      }
+    }
+  }
+}

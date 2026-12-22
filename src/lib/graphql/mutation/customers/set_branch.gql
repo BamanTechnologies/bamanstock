@@ -1,0 +1,6 @@
+# Moves a customer to another branch of the same company; only that branch's merchants see them.
+mutation setCustomerBranch($id: uuid!, $branch: uuid!) {
+  update_company_customer_by_pk(pk_columns: { id: $id }, _set: { branch: $branch }) {
+    id
+  }
+}

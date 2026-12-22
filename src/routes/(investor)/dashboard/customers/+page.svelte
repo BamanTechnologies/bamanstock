@@ -5,12 +5,16 @@
   import { goto } from "$app/navigation";
   import { page } from "$app/stores";
   import SendSmsModal from "$lib/components/investor/SendSmsModal.svelte";
+  import CustomerFormModal from "$lib/components/investor/CustomerFormModal.svelte";
   import { getAuthClient } from "$graphql/client.ts";
   import { nonDeletedFilter } from "$lib/graphql/filters";
   import CUSTOMERS_LIST_QUERY from "$graphql/queries/customers/list.gql";
   import { _ } from "svelte-i18n";
 
   let isSmsModalOpen = $state(false);
+  let isCustomerFormOpen = $state(false);
+  /** Only customers not yet placed in a branch (no merchant can see them). */
+  let unassignedOnly = $state($page.url.searchParams.get("unassigned") === "1");
   let searchQuery = $state($page.url.searchParams.get("search") ?? "");
   let currentPage = $state(Number($page.url.searchParams.get("page")) || 1);
   let rowsPerPage = $state(Number($page.url.searchParams.get("limit")) || 10);
@@ -53,7 +57,13 @@
         ],
       });
     }
+    if (unassignedOnly) conditions.push({ company_customers: { branch: { _is_null: true } } });
     return conditions.length ? { _and: conditions } : {};
+  }
+
+  /** Branch names a customer belongs to (one per company); empty when not placed in any branch. */
+  function branchNames(row: any): string[] {
+    return (row.company_customers ?? []).map((link: any) => link.branchByBranch?.name).filter(Boolean);
   }
 
   const AVATAR_COLORS = [
@@ -113,6 +123,7 @@
     void sortColumn;
     void sortDirection;
     void refetchTrigger;
+    void unassignedOnly;
 
     loading = true;
     fetchError = null;
@@ -221,6 +232,15 @@
 <div class="flex-1 p-6 space-y-6">
   <div class="flex items-center justify-between gap-4">
     <div></div>
+    <div class="flex items-center gap-3">
+    <Button
+      variant="outline"
+      class="border-[#4DA0E6] text-[#4DA0E6] hover:bg-[#4DA0E6]/10"
+      onclick={() => (isCustomerFormOpen = true)}
+    >
+      <Icon iconName="icon/plus" size={16} class="mr-2" />
+      {$_('customerFormAdd')}
+    </Button>
     <Button
       class="bg-[#4DA0E6] text-white hover:bg-[#3d8fd4] disabled:opacity-50 disabled:cursor-not-allowed"
       disabled={selectedIds.size === 0}
@@ -232,7 +252,16 @@
         <span class="ml-1.5 px-1.5 py-0.5 text-xs rounded-full bg-white/20">{selectedIds.size}</span>
       {/if}
     </Button>
+    </div>
   </div>
+
+  <CustomerFormModal
+    bind:isOpen={isCustomerFormOpen}
+    onSuccess={(id) => {
+      refetchTrigger++;
+      goto(`/dashboard/customers/${id}`);
+    }}
+  />
 
   {#if fetchError}
     <div class="flex flex-col items-center justify-center py-16 bg-card border border-border rounded-lg">
@@ -286,6 +315,16 @@
             bind:value={searchQuery}
           />
         </div>
+        <button
+          type="button"
+          class="px-3 py-2 rounded-md text-sm border transition-colors {unassignedOnly
+            ? 'border-amber-500 bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300'
+            : 'border-border text-muted-foreground hover:bg-muted'}"
+          aria-pressed={unassignedOnly}
+          onclick={() => { unassignedOnly = !unassignedOnly; currentPage = 1; }}
+        >
+          {$_('customerWithoutBranch')}
+        </button>
         {#if selectedIds.size > 0}
           <span class="text-sm text-muted-foreground">
             {selectedIds.size} selected
@@ -311,7 +350,7 @@
                   class="flex items-center gap-1 hover:text-foreground transition-colors uppercase"
                   onclick={() => handleSort("name")}
                 >
-                  {$_('merchant')}
+                  {$_('navCustomers')}
                   <span class="flex flex-col ml-0.5">
                     <Icon iconName="icon/chevron-up" size={10}
                       class={sortColumn === 'name' && sortDirection === 'asc' ? 'text-info -mb-0.5' : 'text-muted-foreground/50 -mb-0.5'}
@@ -392,6 +431,11 @@
                     <div class="flex flex-col min-w-0">
                       <span class="text-sm text-foreground font-medium truncate">{row.first_name} {row.last_name}</span>
                       <span class="text-xs text-muted-foreground truncate">{row.address ?? "-"}</span>
+                      {#if branchNames(row).length > 0}
+                        <span class="text-xs text-[#4DA0E6] truncate">{branchNames(row).join(", ")}</span>
+                      {:else}
+                        <span class="text-xs font-medium text-amber-600 dark:text-amber-400">{$_('customerBranchNone')}</span>
+                      {/if}
                     </div>
                   </div>
                 </td>

@@ -34,6 +34,7 @@ export type ProfileData = {
   email: string;
   phone: string;
   profile_picture: string;
+  preferred_language?: string | null;
   telegram_chat_id?: string | null;
   telegram_user_name?: string | null;
   connect_telegram_url?: string | null;
