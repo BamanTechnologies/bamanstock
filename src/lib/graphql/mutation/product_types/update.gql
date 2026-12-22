@@ -1,0 +1,5 @@
+mutation updateProductType($id: uuid!, $name: String!) {
+  update_product_types_by_pk(pk_columns: { id: $id }, _set: { name: $name }) {
+    id
+  }
+}

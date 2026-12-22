@@ -1,0 +1,9 @@
+# Customers to choose from when recording a credit.
+query getCustomerOptions($search: String!) {
+  customers(where: { _or: [{ first_name: { _ilike: $search } }, { last_name: { _ilike: $search } }, { phone_number: { _ilike: $search } }] }, limit: 20, order_by: { first_name: asc }) {
+    id
+    first_name
+    last_name
+    phone_number
+  }
+}

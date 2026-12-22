@@ -1,0 +1,6 @@
+# The database refuses a payment larger than what's left on the credit.
+mutation insertCreditPayment($object: credit_payments_insert_input!) {
+  insert_credit_payments_one(object: $object) {
+    id
+  }
+}

@@ -1,0 +1,50 @@
+# Expenses of the investor's companies' branches, with operation and major totals for the same filter.
+query getExpenses($limit: Int, $offset: Int, $filter: expenses_bool_exp!, $operation: expenses_bool_exp!, $major: expenses_bool_exp!) {
+  expenses(limit: $limit, offset: $offset, where: $filter, order_by: [{ created_at: desc }, { id: asc }]) {
+    id
+    created_at
+    is_deleted
+    branch_id
+    expense_type
+    from_person
+    from_account
+    to_account
+    sent_to
+    category
+    payment_type
+    amount
+    note
+    receipt
+    branch {
+      id
+      name
+    }
+    merchant {
+      first_name
+      last_name
+    }
+    investor {
+      first_name
+      last_name
+    }
+  }
+  total: expenses_aggregate(where: $filter) {
+    aggregate {
+      count
+    }
+  }
+  operation: expenses_aggregate(where: $operation) {
+    aggregate {
+      sum {
+        amount
+      }
+    }
+  }
+  major: expenses_aggregate(where: $major) {
+    aggregate {
+      sum {
+        amount
+      }
+    }
+  }
+}

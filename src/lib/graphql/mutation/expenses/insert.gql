@@ -1,0 +1,6 @@
+# The investor is recorded as the creator by the permission's preset.
+mutation insertExpense($object: expenses_insert_input!) {
+  insert_expenses_one(object: $object) {
+    id
+  }
+}

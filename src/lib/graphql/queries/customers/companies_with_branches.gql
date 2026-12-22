@@ -1,0 +1,11 @@
+# The investor's companies and their branches, for choosing where a new customer belongs.
+query getCustomerCompanies {
+  companies(order_by: { name: asc }) {
+    id
+    name
+    branches(order_by: { name: asc }) {
+      id
+      name
+    }
+  }
+}

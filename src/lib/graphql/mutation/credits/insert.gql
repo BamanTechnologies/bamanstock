@@ -1,0 +1,6 @@
+# The investor is recorded as the creator by the permission's preset; the deadline defaults from the company's credit settings when left empty.
+mutation insertCredit($object: credits_insert_input!) {
+  insert_credits_one(object: $object) {
+    id
+  }
+}

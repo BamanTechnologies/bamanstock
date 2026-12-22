@@ -1,0 +1,6 @@
+# Edits a credit (amount, deadline, note) or archives / restores it (`is_deleted`).
+mutation updateCredit($id: uuid!, $set: credits_set_input!) {
+  update_credits_by_pk(pk_columns: { id: $id }, _set: $set) {
+    id
+  }
+}

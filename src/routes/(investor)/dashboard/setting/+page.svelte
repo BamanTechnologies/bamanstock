@@ -9,7 +9,8 @@
   import { Dropdown } from "$lib/components/ui/dropdown/index.js";
   import { themeStore } from "$lib/stores/theme.svelte.js";
   import { _ } from "svelte-i18n";
-  import { locale, setLocale } from "$lib/i18n/index.js";
+  import { locale } from "$lib/i18n/index.js";
+  import { updateLocale } from "$lib/stores/language.svelte.js";
   import CHANGE_PASSWORD_MUTATION from "$graphql/mutation/auth/auth.gql";
   import {
     useProfile,
@@ -318,7 +319,7 @@
         </div>
         <Dropdown
           value={$locale ?? "en"}
-          onchange={(v) => setLocale(v)}
+          onchange={(v) => updateLocale(v)}
           options={langOptions}
           class="min-w-37.5"
         />
