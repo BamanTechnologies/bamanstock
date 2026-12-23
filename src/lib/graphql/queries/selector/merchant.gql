@@ -3,5 +3,6 @@ query getMerchant($limit: Int, $offset: Int, $filter: merchant_bool_exp) {
     id
     first_name
     last_name
+    branch
   }
 }

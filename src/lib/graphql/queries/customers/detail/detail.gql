@@ -6,6 +6,24 @@ query getCustomerDetail($id: uuid!) {
     address
     phone_number
     preferred_language
+    # Who added the customer (account.users id): investors can only edit the customers they added.
+    created_by
+    is_walking_customer
+    walking_customer_id
+    walkingCustomer {
+      id
+      first_name
+      last_name
+    }
+    # Regular customers traced back to this walk-in customer.
+    attached_customers_aggregate {
+      aggregate {
+        count
+      }
+    }
+    company_customers(order_by: { created_at: asc }) {
+      branch
+    }
     total_orders: orders_aggregate(where: { is_deleted: { _eq: false } }) {
       aggregate {
         count

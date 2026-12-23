@@ -12,6 +12,8 @@ query getCustomers(
     phone_number
     address
     created_at
+    is_walking_customer
+    walking_customer_id
     company_customers {
       branch
       branchByBranch {
