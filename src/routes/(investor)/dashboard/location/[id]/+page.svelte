@@ -22,6 +22,7 @@
   import STOCK_CATEGORY_PROPORTION_QUERY from "$graphql/queries/locations/detail/stock_product_category_proportion.gql";
   import LOW_STOCK_ALERT_QUERY from "$graphql/queries/locations/detail/low_stock_alert.gql";
   import STOCK_MOVEMENT_QUERY from "$graphql/queries/reports/stock_movement/stock_movement.gql";
+  import { stockDisplayName } from "$lib/utils/stockLabel";
   import STOCKS_QUERY from "$graphql/queries/stocks/stocks.gql";
   import MERCHANTS_QUERY from "$graphql/queries/merchants/investor_merchants.gql";
   import CATEGORY_QUERY from "$graphql/queries/selector/product_category.gql";
@@ -1630,7 +1631,7 @@
                         {movement.movement_type}
                       </span>
                     </td>
-                    <td class="px-4 py-3 text-foreground">{movement.stock?.product?.name ?? "-"}</td>
+                    <td class="px-4 py-3 text-foreground">{movement.stock ? stockDisplayName(movement.stock) : "-"}</td>
                     <td class="px-4 py-3 text-muted-foreground text-xs">{movement.stock?.batch_number ?? "-"}</td>
                     <td class="px-4 py-3 text-foreground">{movement.branch?.name ?? "-"}</td>
                     <td class="px-4 py-3 text-foreground">

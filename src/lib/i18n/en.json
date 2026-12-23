@@ -414,5 +414,22 @@
   "customerBranchMove": "Move",
   "customerBranchAssign": "Assign branch",
   "customerBranchSaved": "Customer's branch updated",
-  "customerWithoutBranch": "Without branch"
+  "customerWithoutBranch": "Without branch",
+  "tabMerchantReports": "Merchant Reports",
+  "mreportTitle": "Reports sent by merchants",
+  "mreportSearch": "Search merchant or message",
+  "mreportNone": "No merchant reports found",
+  "mreportLoadError": "Couldn't load merchant reports",
+  "mreportSmsStatus": "SMS Status",
+  "mreportOrdersTotal": "Orders total",
+  "mreportPaymentsTotal": "Payments total",
+  "mreportStocks": "Stocks",
+  "mreportOrders": "Orders",
+  "mreportPayments": "Payments",
+  "mreportProduct": "Product",
+  "mreportCustomer": "Customer",
+  "mreportSellingPrice": "Selling price",
+  "mreportNoRows": "Nothing recorded",
+  "mreportDetailsUnavailable": "The full report details aren't available yet. Showing the SMS that was sent instead.",
+  "plusMoreItems": "+{count} more"
 }

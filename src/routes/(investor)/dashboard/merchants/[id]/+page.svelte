@@ -21,6 +21,8 @@
   import ConfirmModal from "$lib/components/ui/ConfirmModal.svelte";
   import ARCHIVE_STOCK from "$graphql/mutation/stock/archive.gql";
   import ARCHIVE_STOCK_MOVEMENT from "$graphql/mutation/stock_movements/archive.gql";
+  import { stockDisplayName, stockTypeKey } from "$lib/utils/stockLabel";
+  import { formatProductTypeLabel } from "$lib/inventory/product-labels";
 
   const merchantId = $derived($page.params.id);
 
@@ -1093,10 +1095,10 @@
                         <div class="w-8 h-8 rounded-lg bg-muted flex items-center justify-center">
                           <Icon iconName="icon/package" size={16} class="text-muted-foreground" />
                         </div>
-                        <span class="text-sm font-medium text-foreground">{item.product?.name ?? "-"}</span>
+                        <span class="text-sm font-medium text-foreground">{stockDisplayName(item)}</span>
                       </div>
                     </td>
-                    <td class="px-4 py-3 text-foreground">{item.product?.type?.name ?? "-"}</td>
+                    <td class="px-4 py-3 text-foreground">{item.product?.type?.name ? formatProductTypeLabel(item.product.type.name) : stockTypeKey(item) ? formatProductTypeLabel(stockTypeKey(item)) : "-"}</td>
                     <td class="px-4 py-3 text-muted-foreground text-xs">{item.batch_number ?? "-"}</td>
                     <td class="px-4 py-3 text-foreground">{item.quantity ?? 0}</td>
                     <td class="px-4 py-3 text-foreground font-medium">{fmtCurrency(item.purchased_price)}</td>
@@ -1309,7 +1311,7 @@
                         {movement.movement_type}
                       </span>
                     </td>
-                    <td class="px-4 py-3 text-foreground">{movement.stock?.product?.name ?? "-"}</td>
+                    <td class="px-4 py-3 text-foreground">{movement.stock ? stockDisplayName(movement.stock) : "-"}</td>
                     <td class="px-4 py-3 text-muted-foreground text-xs">{movement.stock?.batch_number ?? "-"}</td>
                     <td class="px-4 py-3 text-foreground">{movement.branch?.name ?? "-"}</td>
                     <td class="px-4 py-3 text-foreground font-medium">{movement.quantity_delta ?? 0}</td>
@@ -1559,7 +1561,7 @@
   <ConfirmModal
     bind:isOpen={isStockArchiveModalOpen}
     title="Archive Stock Item"
-    message={stockArchivingItem ? `Are you sure you want to archive <strong>${stockArchivingItem.product?.name ?? stockArchivingItem.id}</strong>? This will also archive its related stock movements, orders and transfers.` : ""}
+    message={stockArchivingItem ? `Are you sure you want to archive <strong>${stockDisplayName(stockArchivingItem)}</strong>? This will also archive its related stock movements, orders and transfers.` : ""}
     error={stockArchiveError}
     confirmText="Archive"
     loading={stockArchiveLoading}
@@ -1570,7 +1572,7 @@
   <ConfirmModal
     bind:isOpen={isStockActivateModalOpen}
     title="Activate Stock Item"
-    message={stockActivatingItem ? `Are you sure you want to activate <strong>${stockActivatingItem.product?.name ?? stockActivatingItem.id}</strong>? This will also restore its related stock movements, orders and transfers.` : ""}
+    message={stockActivatingItem ? `Are you sure you want to activate <strong>${stockDisplayName(stockActivatingItem)}</strong>? This will also restore its related stock movements, orders and transfers.` : ""}
     error={stockActivateError}
     confirmText="Activate"
     loading={stockActivateLoading}
@@ -1593,7 +1595,7 @@
   <ConfirmModal
     bind:isOpen={isSmActivateModalOpen}
     title="Activate Stock Movement"
-    message={smActivatingMovement ? `Are you sure you want to activate <strong>${smActivatingMovement.stock?.product?.name || smActivatingMovement.reference_type || smActivatingMovement.id}</strong>?` : ""}
+    message={smActivatingMovement ? `Are you sure you want to activate <strong>${smActivatingMovement.stock ? stockDisplayName(smActivatingMovement.stock) : smActivatingMovement.reference_type || smActivatingMovement.id}</strong>?` : ""}
     error={smActivateError}
     confirmText="Activate Movement"
     loading={smActivateLoading}

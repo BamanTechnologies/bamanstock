@@ -23,6 +23,7 @@
   import ARCHIVE_STOCK_MOVEMENT from "$graphql/mutation/stock_movements/archive.gql";
   import ARCHIVE_PRODUCT from "$graphql/mutation/product/archive.gql";
   import ConfirmModal from "$lib/components/ui/ConfirmModal.svelte";
+  import MerchantReportsTab from "$lib/components/investor/reports/MerchantReportsTab.svelte";
 
   const tabs = $derived([
     { key: "Sales",             label: $_('tabSales') },
@@ -30,6 +31,7 @@
     { key: "Payments",          label: $_('tabPayments') },
     { key: "Stock Movement",    label: $_('tabStockMovement') },
     { key: "Low Stock",         label: $_('tabLowStock') },
+    { key: "Merchant Reports",  label: $_('tabMerchantReports') },
   ]);
 
   let activeTab = $state($page.url.searchParams.get("tab") ?? "Sales");
@@ -432,6 +434,7 @@
 
   // === Stock Movement Tab: Queries and Stats ===
   import STOCK_MOVEMENT_QUERY from "$graphql/queries/reports/stock_movement/stock_movement.gql";
+  import { stockDisplayName } from "$lib/utils/stockLabel";
   import STOCK_MOVEMENT_STATS_QUERY from "$graphql/queries/reports/stock_movement/stats.gql";
 
   let stockMovementStatsData = $state<Record<string, any> | null>(null);
@@ -2616,7 +2619,7 @@
                         {movement.movement_type}
                       </span>
                     </td>
-                    <td class="px-4 py-3 text-foreground">{movement.stock?.product?.name ?? "-"}</td>
+                    <td class="px-4 py-3 text-foreground">{movement.stock ? stockDisplayName(movement.stock) : "-"}</td>
                     <td class="px-4 py-3 text-muted-foreground text-xs">{movement.stock?.batch_number ?? "-"}</td>
                     <td class="px-4 py-3 text-foreground">{movement.branch?.name ?? "-"}</td>
                     <td class="px-4 py-3 text-foreground">{stockMerchantLabel(movement)}</td>
@@ -3035,6 +3038,10 @@
       </div>
     </div>
   {/if}
+  {#if activeTab === "Merchant Reports"}
+    <!-- Loads its own data while mounted, i.e. while this tab is active. -->
+    <MerchantReportsTab />
+  {/if}
 </div>
 
 <ConfirmModal
@@ -3095,7 +3102,7 @@
 <ConfirmModal
   bind:isOpen={isStockActivateModalOpen}
   title="Activate Stock Movement"
-  message={stockActivatingMovement ? `Are you sure you want to activate <strong>${stockActivatingMovement.stock?.product?.name || stockActivatingMovement.reference_type || stockActivatingMovement.id}</strong>?` : ""}
+  message={stockActivatingMovement ? `Are you sure you want to activate <strong>${stockActivatingMovement.stock ? stockDisplayName(stockActivatingMovement.stock) : stockActivatingMovement.reference_type || stockActivatingMovement.id}</strong>?` : ""}
   error={stockActivateError}
   confirmText="Activate Movement"
   loading={stockActivateLoading}

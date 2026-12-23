@@ -20,6 +20,7 @@
   import PRODUCT_QUERY from "$graphql/queries/selector/products.gql";
   import COMPANY_QUERY from "$graphql/queries/selector/company.gql";
   import LOCATION_QUERY from "$graphql/queries/selector/location.gql";
+  import { stockDisplayName } from "$lib/utils/stockLabel";
 
   const subscriptionLocked = $derived($subscriptionBlocksMutations);
 
@@ -87,6 +88,10 @@
         _or: [
           { product: { name: { _ilike: `%${debouncedSearch}%` } } },
           { batch_number: { _ilike: `%${debouncedSearch}%` } },
+          // Legacy stock rows have no product; match the fields their label is built from.
+          { model_number: { _ilike: `%${debouncedSearch}%` } },
+          { country: { _ilike: `%${debouncedSearch}%` } },
+          { color: { _ilike: `%${debouncedSearch}%` } },
         ],
       });
     }
@@ -613,10 +618,10 @@
                       <div class="w-10 h-10 rounded-lg bg-muted flex items-center justify-center">
                         <Icon iconName="icon/package" size={20} class="text-muted-foreground" />
                       </div>
-                      <span class="text-sm font-medium text-foreground">{row.product?.name ?? "-"}</span>
+                      <span class="text-sm font-medium text-foreground">{stockDisplayName(row)}</span>
                     </div>
                   </td>
-                  <td class="px-4 py-4 text-foreground">{formatName(row.product?.type?.name)}</td>
+                  <td class="px-4 py-4 text-foreground">{formatName(row.product?.type?.name ?? row.productTypeByProductType?.name ?? row.type)}</td>
                   <td class="px-4 py-4 text-foreground font-mono text-xs">{row.batch_number ?? "-"}</td>
                   <td class="px-4 py-4 text-foreground">{formatName(row.branch?.name)}</td>
                   <td class="px-4 py-4 text-foreground">{row.quantity ?? 0}</td>
@@ -771,7 +776,7 @@
   <ConfirmModal
     bind:isOpen={isArchiveModalOpen}
     title="Archive Stock Item"
-    message={archivingStock ? `Are you sure you want to archive <strong>${archivingStock.product?.name ?? archivingStock.id}</strong>? This will also archive its related stock movements, orders and transfers.` : ""}
+    message={archivingStock ? `Are you sure you want to archive <strong>${stockDisplayName(archivingStock)}</strong>? This will also archive its related stock movements, orders and transfers.` : ""}
     error={archiveError}
     confirmText="Archive"
     loading={archiveLoading}
@@ -782,7 +787,7 @@
   <ConfirmModal
     bind:isOpen={isActivateModalOpen}
     title="Activate Stock Item"
-    message={activatingStock ? `Are you sure you want to activate <strong>${activatingStock.product?.name ?? activatingStock.id}</strong>? This will also restore its related stock movements, orders and transfers.` : ""}
+    message={activatingStock ? `Are you sure you want to activate <strong>${stockDisplayName(activatingStock)}</strong>? This will also restore its related stock movements, orders and transfers.` : ""}
     error={activateError}
     confirmText="Activate"
     loading={activateLoading}
