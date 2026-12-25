@@ -43,25 +43,4 @@ query getCustomerDetail($id: uuid!) {
       }
     }
   }
-  total_payments_received: payment_aggregate(
-    where: {
-      _and: [
-        { payment_method: { _neq: "Customer balance" } }
-        {
-          order: {
-            _and: [
-              { customer_id: { _eq: $id } }
-              { is_deleted: { _eq: false } }
-            ]
-          }
-        }
-      ]
-    }
-  ) {
-    aggregate {
-      sum {
-        amount
-      }
-    }
-  }
 }

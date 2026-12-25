@@ -21,6 +21,8 @@
   import { _ } from "svelte-i18n";
   import OrderDetailsModal from "$lib/components/merchant/OrderDetailsModal.svelte";
   import { languageLabel } from "$lib/stores/language.svelte.js";
+  import { stockDisplayName } from "$lib/utils/stockLabel";
+  import { toAmount } from "$lib/constants/money-records";
 
   const customerId = $derived($page.params.id ?? "");
 
@@ -163,6 +165,20 @@
     isOrderActivateModalOpen = true;
   }
 
+  /** Name of one order line: its product, else a label built from its stock. */
+  function orderLineName(item: any): string {
+    const name = item?.product?.name?.trim();
+    if (name) return name;
+    return item?.stock ? stockDisplayName(item.stock) : "-";
+  }
+
+  /** First line's product name, plus how many other lines the order has (legacy orders use the header stock). */
+  function orderProductSummary(order: any): { name: string; more: number } {
+    const items = order?.order_items ?? [];
+    if (items.length > 0) return { name: orderLineName(items[0]), more: items.length - 1 };
+    return { name: order?.stock ? stockDisplayName(order.stock) : "-", more: 0 };
+  }
+
   function openOrderDetails(order: any) {
     selectedOrder = {
       id: order.id,
@@ -175,7 +191,7 @@
       date: fmtDate(order.created_at),
       orderStatus: order.status ?? "unpaid",
       lineItems: (order.order_items ?? []).map((item: any) => ({
-        name: item.stock?.product_type ?? item.stock?.type ?? "Order item",
+        name: orderLineName(item),
         quantity: 1,
         unitPrice: Number(order.total_amount ?? 0) / Math.max(1, Number(order.order_quantity ?? 1)),
       })),
@@ -345,19 +361,23 @@
       },
       {
         label: "Total Order Value",
-        value: fmtCurrency(d?.total_order_payments?.aggregate?.sum?.total_amount),
+        value: fmtCurrency(toAmount(d?.total_order_payments?.aggregate?.sum?.total_amount)),
         icon: "icon/bar-chart" as const,
         color: "bg-green-100 dark:bg-green-900/40",
       },
       {
         label: "Total Outstanding",
-        value: fmtCurrency(d?.total_outstanding?.aggregate?.sum?.outstanding_amount),
+        value: fmtCurrency(toAmount(d?.total_outstanding?.aggregate?.sum?.outstanding_amount)),
         icon: "icon/trending-up" as const,
         color: "bg-orange-100 dark:bg-orange-900/40",
       },
       {
         label: "Total Payments Received",
-        value: fmtCurrency(d?.total_payments_received?.aggregate?.sum?.amount),
+        // Paid = ordered − still owed. Summing payment rows misses split (allocated) and balance-funded payments.
+        value: fmtCurrency(
+          toAmount(d?.total_order_payments?.aggregate?.sum?.total_amount) -
+            toAmount(d?.total_outstanding?.aggregate?.sum?.outstanding_amount)
+        ),
         icon: "icon/credit-card" as const,
         color: "bg-purple-100 dark:bg-purple-900/40",
       },
@@ -524,6 +544,7 @@
               <tr class="text-left text-xs text-muted-foreground uppercase">
                 <th class="px-4 py-3 font-medium">{$_('orderId')}</th>
                 <th class="px-4 py-3 font-medium">{$_('orderDate')}</th>
+                <th class="px-4 py-3 font-medium">{$_('productName')}</th>
                 <th class="px-4 py-3 font-medium">Items</th>
                 <th class="px-4 py-3 font-medium">{$_('status')}</th>
                 <th class="px-4 py-3 font-medium">{$_('totalAmount')}</th>
@@ -534,7 +555,7 @@
             <tbody class="divide-y divide-border">
               {#if orders.length === 0 && !ordersLoading}
                 <tr>
-                  <td colspan="7" class="px-4 py-12 text-center text-muted-foreground">
+                  <td colspan="8" class="px-4 py-12 text-center text-muted-foreground">
                     <div class="flex flex-col items-center gap-2">
                       <Icon iconName="icon/shopping-bag" size={32} class="text-muted-foreground" />
                       <p>No orders found</p>
@@ -543,9 +564,16 @@
                 </tr>
               {:else}
                 {#each orders as order}
+                  {@const product = orderProductSummary(order)}
                   <tr class="hover:bg-muted/20 transition-colors">
                     <td class="px-4 py-3 text-foreground font-medium text-xs">{order.id?.slice(0, 8)}...</td>
                     <td class="px-4 py-3 text-muted-foreground text-xs">{fmtDate(order.created_at)}</td>
+                    <td class="px-4 py-3 text-foreground">
+                      <span>{product.name}</span>
+                      {#if product.more > 0}
+                        <span class="ml-1 text-xs text-muted-foreground">{$_('plusMoreItems', { values: { count: product.more } })}</span>
+                      {/if}
+                    </td>
                     <td class="px-4 py-3 text-foreground">{order.order_quantity ?? 0}</td>
                     <td class="px-4 py-3">
                       <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border {statusBadge(order.status)}">

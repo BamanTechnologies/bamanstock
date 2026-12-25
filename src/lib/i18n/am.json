@@ -342,5 +342,11 @@
   "customerBranchMove": "አዛውር",
   "customerBranchAssign": "ቅርንጫፍ መድብ",
   "customerBranchSaved": "የደንበኛው ቅርንጫፍ ተቀይሯል",
-  "customerWithoutBranch": "ቅርንጫፍ የሌላቸው"
+  "customerWithoutBranch": "ቅርንጫፍ የሌላቸው",
+  "tabMerchantReports": "የነጋዴ ሪፖርቶች",
+  "mreportStocks": "ክምችቶች",
+  "mreportOrders": "ትዕዛዞች",
+  "mreportPayments": "ክፍያዎች",
+  "mreportProduct": "ምርት",
+  "mreportCustomer": "ደንበኛ"
 }

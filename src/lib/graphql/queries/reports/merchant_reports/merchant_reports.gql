@@ -1,0 +1,25 @@
+query getInvestorMerchantReports(
+  $limit: Int
+  $offset: Int
+  $filter: reports_bool_exp
+  $order: [reports_order_by!]!
+) {
+  reports(where: $filter, limit: $limit, offset: $offset, order_by: $order) {
+    id
+    merchant_id
+    message
+    sms_status
+    created_at
+    meta
+    merchant {
+      id
+      first_name
+      last_name
+    }
+  }
+  reports_aggregate(where: $filter) {
+    aggregate {
+      count
+    }
+  }
+}

@@ -6,7 +6,17 @@ query getMerchantStocks(
 ) {
   stock(limit: $limit, offset: $offset, where: $filter, order_by: $order) {
     id
+    # Older stock has no product: its type and attributes name it (see stockDisplayName).
     type
+    attributes
+    model_number
+    country
+    thickness
+    color
+    figure
+    productTypeByProductType {
+      name
+    }
     quantity
     created_at
     is_deleted
