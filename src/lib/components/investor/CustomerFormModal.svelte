@@ -9,10 +9,15 @@
   import INSERT_CUSTOMER from "$graphql/mutation/customers/insert.gql";
   import UPDATE_CUSTOMER from "$graphql/mutation/customers/update.gql";
   import COMPANIES_QUERY from "$graphql/queries/customers/companies_with_branches.gql";
+  import BRANCH_WALK_IN from "$graphql/queries/customers/branch_walk_in.gql";
+  import { authStore } from "$lib/stores/auth.svelte.js";
   import { LANGUAGE_LABELS } from "$lib/stores/language.svelte";
   import { _ } from "svelte-i18n";
 
   type Company = { id: string; name: string; branches: { id: string; name: string | null }[] };
+  type WalkIn = { id: string; first_name: string | null; last_name: string | null };
+
+  const WALK_IN_NAME = "Walk-in";
 
   interface CustomerFormModalProps {
     isOpen?: boolean;
@@ -24,6 +29,12 @@
       phone_number?: string | null;
       address?: string | null;
       preferred_language?: string | null;
+      /** Who added the customer (account.users id); investors can only edit the ones they added. */
+      created_by?: string | null;
+      is_walking_customer?: boolean | null;
+      walking_customer_id?: string | null;
+      walkingCustomer?: WalkIn | null;
+      company_customers?: { branch: string | null }[];
     } | null;
     onClose?: () => void;
     /** Called with the customer's id after it's saved. */
@@ -39,6 +50,8 @@
 
   const subscriptionLocked = $derived($subscriptionBlocksMutations);
   const editing = $derived(!!customer);
+  /** Customers added before created_by existed (null) aren't editable by investors either. */
+  const canEdit = $derived(!editing || (!!customer?.created_by && customer.created_by === authStore.user?.id));
 
   let firstName = $state("");
   let lastName = $state("");
@@ -53,8 +66,23 @@
   let companiesLoading = $state(false);
   let error = $state<string | null>(null);
   let fieldErrors = $state<Record<string, string>>({});
+  /** Adding the branch's walk-in customer: it stands for everyone who buys once and may not come back. */
+  let isWalkIn = $state(false);
+  /** A regular customer who first came as a walk-in: attached to the branch's walk-in customer. */
+  let cameAsWalkIn = $state(false);
+  /** The branch's walk-in customer; null when it has none, undefined while unknown (loading or failed). */
+  let branchWalkIn = $state<WalkIn | null | undefined>(undefined);
 
   const company = $derived(companies.find((item) => item.id === companyId) ?? null);
+  // The branch being added to, or (editing) the customer's current branch.
+  const walkInBranchId = $derived(editing ? (customer?.company_customers?.find((link) => link.branch)?.branch ?? "") : branchId);
+  /** A walk-in customer only needs a name. */
+  const nameOnly = $derived(editing ? !!customer?.is_walking_customer : isWalkIn);
+  const showAttach = $derived(!nameOnly && (!!branchWalkIn || (editing && !!customer?.walking_customer_id)));
+  const attachName = $derived.by(() => {
+    const walkIn = (editing && customer?.walkingCustomer) || branchWalkIn;
+    return walkIn ? `${walkIn.first_name ?? ""} ${walkIn.last_name ?? ""}`.trim() : "";
+  });
 
   // Fill the form each time it opens: the customer's details, or a blank form with the investor's companies.
   $effect(() => {
@@ -66,8 +94,43 @@
     language = customer?.preferred_language ?? "am";
     error = null;
     fieldErrors = {};
+    isWalkIn = false;
+    cameAsWalkIn = !!customer?.walking_customer_id;
     if (!customer) loadCompanies();
   });
+
+  // Look up the branch's walk-in customer whenever the branch changes: the walk-in option is only
+  // offered when it has none, and "came in as a walk-in" only when it has one.
+  $effect(() => {
+    if (!isOpen) return;
+    const branch = walkInBranchId;
+    branchWalkIn = undefined;
+    if (!editing) cameAsWalkIn = false;
+    if (!branch) return;
+    let stale = false;
+    getAuthClient("investor")
+      .query({ query: BRANCH_WALK_IN, variables: { branch }, fetchPolicy: "network-only" })
+      .then((res) => {
+        if (stale) return;
+        branchWalkIn = ((res.data as any)?.customers?.[0] ?? null) as WalkIn | null;
+        if (branchWalkIn && isWalkIn) setWalkIn(false);
+      })
+      .catch(() => {
+        if (stale) return;
+        branchWalkIn = undefined;
+        if (isWalkIn) setWalkIn(false);
+      });
+    return () => {
+      stale = true;
+    };
+  });
+
+  function setWalkIn(value: boolean) {
+    isWalkIn = value;
+    fieldErrors = {};
+    if (value && !firstName.trim()) firstName = WALK_IN_NAME;
+    if (!value && firstName === WALK_IN_NAME) firstName = "";
+  }
 
   async function loadCompanies() {
     companiesLoading = true;
@@ -100,10 +163,11 @@
   /** Same rules as the merchant portal and the mobile app. */
   function validate() {
     const errors: Record<string, string> = {};
+    const phoneNumber = phone.replace(/[\s-]/g, "");
     if (!firstName.trim()) errors.firstName = $_("customerFormFirstNameRequired");
-    if (!lastName.trim()) errors.lastName = $_("customerFormLastNameRequired");
-    if (!/^\+?\d{9,13}$/.test(phone.replace(/[\s-]/g, ""))) errors.phone = $_("customerFormPhoneInvalid");
-    if (!address.trim()) errors.address = $_("customerFormAddressRequired");
+    if (!nameOnly && !lastName.trim()) errors.lastName = $_("customerFormLastNameRequired");
+    if ((!nameOnly || phoneNumber) && !/^\+?\d{9,13}$/.test(phoneNumber)) errors.phone = $_("customerFormPhoneInvalid");
+    if (!nameOnly && !address.trim()) errors.address = $_("customerFormAddressRequired");
     if (!editing && !companyId) errors.company = $_("customerFormCompanyRequired");
     if (!editing && !branchId) errors.branch = $_(company && company.branches.length === 0 ? "customerFormNoBranches" : "customerFormBranchRequired");
     fieldErrors = errors;
@@ -116,17 +180,27 @@
       toast.error(SUBSCRIPTION_BLOCKED_MESSAGE);
       return;
     }
+    if (!canEdit) {
+      error = $_("customerFormNotYours");
+      return;
+    }
     if (!validate()) return;
 
     loading = true;
     error = null;
-    const fields = {
+    // A walk-in's optional fields go in as "" (the columns are NOT NULL).
+    const fields: Record<string, unknown> = {
       first_name: firstName.trim(),
       last_name: lastName.trim(),
       phone_number: phone.replace(/[\s-]/g, ""),
       address: address.trim(),
       preferred_language: language,
     };
+    // Keep an existing link as it is (it may be to the walk-in of a branch they've since moved from).
+    const attachTo = !nameOnly && cameAsWalkIn ? (customer?.walking_customer_id ?? branchWalkIn?.id ?? null) : null;
+    if (!customer && isWalkIn) fields.is_walking_customer = true;
+    // Only sent when it changes, so other edits don't depend on it.
+    if (!nameOnly && attachTo !== (customer?.walking_customer_id ?? null)) fields.walking_customer_id = attachTo;
 
     try {
       const client = getAuthClient("investor");
@@ -203,6 +277,13 @@
           handleSubmit();
         }}
       >
+        {#if editing && !canEdit}
+          <div class="p-3 rounded-md bg-muted border border-border flex items-start gap-2">
+            <Icon iconName="icon/alert-circle" size={16} class="text-muted-foreground shrink-0 mt-0.5" />
+            <p class="text-sm text-muted-foreground">{$_("customerFormNotYours")}</p>
+          </div>
+        {/if}
+
         {#if error}
           <div class="p-3 rounded-md bg-destructive/10 border border-destructive/20 flex items-start gap-2">
             <Icon iconName="icon/alert-circle" size={16} class="text-destructive shrink-0 mt-0.5" />
@@ -218,19 +299,19 @@
           </div>
 
           <div class="space-y-2">
-            <label for="customer-last-name" class="text-sm font-medium text-foreground">{$_("customerFormLastName")}</label>
+            <label for="customer-last-name" class="text-sm font-medium text-foreground">{$_("customerFormLastName")}{#if nameOnly}<span class="font-normal text-muted-foreground"> ({$_("customerFormOptional")})</span>{/if}</label>
             <Input id="customer-last-name" type="text" bind:value={lastName} placeholder={$_("customerFormLastNamePlaceholder")} class="w-full" disabled={loading} />
             {#if fieldErrors.lastName}<p class="text-xs text-destructive">{fieldErrors.lastName}</p>{/if}
           </div>
 
           <div class="space-y-2">
-            <label for="customer-phone" class="text-sm font-medium text-foreground">{$_("phone")}</label>
+            <label for="customer-phone" class="text-sm font-medium text-foreground">{$_("phone")}{#if nameOnly}<span class="font-normal text-muted-foreground"> ({$_("customerFormOptional")})</span>{/if}</label>
             <Input id="customer-phone" type="tel" bind:value={phone} placeholder="09XXXXXXXX" class="w-full" disabled={loading} />
             {#if fieldErrors.phone}<p class="text-xs text-destructive">{fieldErrors.phone}</p>{/if}
           </div>
 
           <div class="space-y-2">
-            <label for="customer-address" class="text-sm font-medium text-foreground">{$_("address")}</label>
+            <label for="customer-address" class="text-sm font-medium text-foreground">{$_("address")}{#if nameOnly}<span class="font-normal text-muted-foreground"> ({$_("customerFormOptional")})</span>{/if}</label>
             <Input id="customer-address" type="text" bind:value={address} placeholder={$_("customerFormAddressPlaceholder")} class="w-full" disabled={loading} />
             {#if fieldErrors.address}<p class="text-xs text-destructive">{fieldErrors.address}</p>{/if}
           </div>
@@ -294,6 +375,33 @@
                 <p class="text-xs text-muted-foreground">{$_("customerFormBranchHint")}</p>
               {/if}
             </div>
+
+            <!-- Offered only while the branch has no walk-in customer: a branch has at most one. -->
+            {#if branchId && branchWalkIn === null}
+              <label class="md:col-span-2 flex items-start gap-3 rounded-md border border-border p-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  class="rounded mt-0.5"
+                  checked={isWalkIn}
+                  onchange={(e) => setWalkIn(e.currentTarget.checked)}
+                  disabled={loading}
+                />
+                <span class="space-y-0.5">
+                  <span class="block text-sm font-medium text-foreground">{$_("customerWalkInOption")}</span>
+                  <span class="block text-xs text-muted-foreground">{$_("customerWalkInOptionHint")}</span>
+                </span>
+              </label>
+            {/if}
+          {/if}
+
+          {#if showAttach}
+            <label class="md:col-span-2 flex items-start gap-3 rounded-md border border-border p-3 cursor-pointer">
+              <input type="checkbox" class="rounded mt-0.5" bind:checked={cameAsWalkIn} disabled={loading || !canEdit} />
+              <span class="space-y-0.5">
+                <span class="block text-sm font-medium text-foreground">{$_("customerCameAsWalkIn")}</span>
+                <span class="block text-xs text-muted-foreground">{$_("customerCameAsWalkInHint", { values: { name: attachName } })}</span>
+              </span>
+            </label>
           {/if}
         </div>
 
@@ -301,7 +409,7 @@
           <Button type="button" variant="outline" onclick={handleClose} disabled={loading} class="border-border text-foreground">
             {$_("cancel")}
           </Button>
-          <Button type="submit" class="bg-[var(--primary-blue)] text-white hover:opacity-90" disabled={loading || subscriptionLocked}>
+          <Button type="submit" class="bg-[var(--primary-blue)] text-white hover:opacity-90" disabled={loading || subscriptionLocked || !canEdit}>
             {#if loading}
               <svg class="animate-spin h-4 w-4 mr-2" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none" />

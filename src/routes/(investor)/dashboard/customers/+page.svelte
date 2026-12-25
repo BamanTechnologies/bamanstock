@@ -429,8 +429,15 @@
                       {initials(row.first_name, row.last_name)}
                     </div>
                     <div class="flex flex-col min-w-0">
-                      <span class="text-sm text-foreground font-medium truncate">{row.first_name} {row.last_name}</span>
-                      <span class="text-xs text-muted-foreground truncate">{row.address ?? "-"}</span>
+                      <span class="flex items-center gap-2 min-w-0">
+                        <span class="text-sm text-foreground font-medium truncate">{row.first_name} {row.last_name}</span>
+                        {#if row.is_walking_customer}
+                          <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium border bg-violet-100 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-700">{$_('customerWalkInBadge')}</span>
+                        {:else if row.walking_customer_id}
+                          <span class="shrink-0 text-[10px] text-violet-600 dark:text-violet-400">{$_('customerWasWalkIn')}</span>
+                        {/if}
+                      </span>
+                      <span class="text-xs text-muted-foreground truncate">{row.address || "-"}</span>
                       {#if branchNames(row).length > 0}
                         <span class="text-xs text-[#4DA0E6] truncate">{branchNames(row).join(", ")}</span>
                       {:else}
@@ -440,7 +447,7 @@
                   </div>
                 </td>
                 <td class="px-4 py-4 text-foreground">{row.total_orders?.aggregate?.count ?? 0}</td>
-                <td class="px-4 py-4 text-muted-foreground text-xs">{row.phone_number ?? "-"}</td>
+                <td class="px-4 py-4 text-muted-foreground text-xs">{row.phone_number || "-"}</td>
                 <td class="px-4 py-4 text-foreground">{row.total_unpayed_or_partially_Payed_orders?.aggregate?.count ?? 0}</td>
                 <td class="px-4 py-4">
                   <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border {customerStatus(row).class}">

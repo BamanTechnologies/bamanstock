@@ -7,13 +7,14 @@
   import { getAuthClient } from "$lib/graphql/client";
   import BRANCH_LINKS from "$graphql/queries/customers/branch_links.gql";
   import SET_BRANCH from "$graphql/mutation/customers/set_branch.gql";
+  import BRANCH_WALK_IN from "$graphql/queries/customers/branch_walk_in.gql";
   import { _ } from "svelte-i18n";
 
   /**
    * The branch a customer belongs to in each of the investor's companies. Merchants only see the
    * customers of their own branch, so a customer without a branch is invisible to every merchant.
    */
-  let { customerId }: { customerId: string } = $props();
+  let { customerId, isWalkIn = false }: { customerId: string; isWalkIn?: boolean } = $props();
 
   type Link = {
     id: string;
@@ -52,6 +53,16 @@
     if (!branch) return;
     savingId = link.id;
     try {
+      // A branch has at most one walk-in customer. The database enforces it too; checking first
+      // gives a readable message even if the database's error doesn't come through.
+      if (isWalkIn) {
+        const res = await getAuthClient("investor").query({ query: BRANCH_WALK_IN, variables: { branch }, fetchPolicy: "network-only" });
+        const existing = (res.data as any)?.customers?.[0];
+        if (existing && existing.id !== customerId) {
+          toast.error($_("customerWalkInBranchTaken"));
+          return;
+        }
+      }
       await getAuthClient("investor").mutate({ mutation: SET_BRANCH, variables: { id: link.id, branch } });
       toast.success($_("customerBranchSaved"));
       await load();

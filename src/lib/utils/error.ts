@@ -2,6 +2,11 @@ import { SUBSCRIPTION_BLOCKED_MESSAGE } from '$lib/subscription/status';
 
 const USER_FACING_ERROR_MESSAGES: Array<[RegExp, string]> = [
 	[/active subscription is required|active subscription required|subscription has expired/i, SUBSCRIPTION_BLOCKED_MESSAGE],
+	// Walk-in customer rules (customers table): ahead of the generic constraint messages below.
+	[/branch already has a walk-in customer/i, 'This branch already has a walk-in customer.'],
+	[/can only be attached to a walk-in customer/i, 'A customer can only be attached to a walk-in customer.'],
+	[/customers_walking_not_attached/i, "A walk-in customer can't be attached to another walk-in customer."],
+	[/customers_walking_not_self/i, "A customer can't be attached to itself."],
 	[/unique constraint|duplicate key|already exists|uniqueness violation/i, 'A record with these details already exists.'],
 	[/foreign key constraint|violates foreign key|not present in table/i, 'This cannot be saved because it refers to data that no longer exists.'],
 	[/not-null constraint|null value in column|cannot be null/i, 'A required field is missing.'],

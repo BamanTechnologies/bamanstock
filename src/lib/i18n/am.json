@@ -343,6 +343,8 @@
   "customerBranchAssign": "ቅርንጫፍ መድብ",
   "customerBranchSaved": "የደንበኛው ቅርንጫፍ ተቀይሯል",
   "customerWithoutBranch": "ቅርንጫፍ የሌላቸው",
+  "customerFormNotYours": "እርስዎ ያከሏቸውን ደንበኞች ብቻ ማስተካከል ይችላሉ።",
+  "customerFormOptional": "አማራጭ",
   "tabMerchantReports": "የነጋዴ ሪፖርቶች",
   "mreportStocks": "ክምችቶች",
   "mreportOrders": "ትዕዛዞች",
