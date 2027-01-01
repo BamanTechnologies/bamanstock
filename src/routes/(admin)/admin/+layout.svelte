@@ -18,6 +18,7 @@
   import { page } from "$app/stores";
   import { themeStore } from "$lib/stores/theme.svelte.js";
   import { ensurePushNotifications } from "$lib/notification/push-notification.js";
+  import { subscriptionsEnabled } from "$lib/licenseMode";
 
   let { children } = $props();
 
@@ -35,7 +36,7 @@
     { title: "Activity Log", icon: "icon/activity",     href: "/admin/activity" },
     { title: "Subscription", icon: "icon/credit-card",  href: "/admin/subscription" },
     { title: "Setting",      icon: "icon/settings",     href: "/admin/setting" },
-  ];
+  ].filter((item) => subscriptionsEnabled || item.href !== "/admin/subscription");
 </script>
 
 <SidebarProvider>
