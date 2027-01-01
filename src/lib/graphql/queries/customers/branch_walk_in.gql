@@ -1,0 +1,8 @@
+# The branch's walk-in customer (a branch has at most one), standing for everyone who buys once.
+query getBranchWalkInCustomer($branch: uuid!) {
+  customers(where: { is_walking_customer: { _eq: true }, company_customers: { branch: { _eq: $branch } } }, limit: 1) {
+    id
+    first_name
+    last_name
+  }
+}

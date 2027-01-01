@@ -21,6 +21,7 @@
   import { _ } from "svelte-i18n";
   import OrderDetailsModal from "$lib/components/merchant/OrderDetailsModal.svelte";
   import { languageLabel } from "$lib/stores/language.svelte.js";
+  import { authStore } from "$lib/stores/auth.svelte.js";
   import { stockDisplayName } from "$lib/utils/stockLabel";
   import { toAmount } from "$lib/constants/money-records";
 
@@ -43,6 +44,9 @@
   // ===================== Overview =====================
   let customerDetail = $state<any>(null);
   let detailLoading = $state(true);
+
+  /** Investors can only edit the customers they added (created_by is the account.users id). */
+  const canEdit = $derived(!!customerDetail?.created_by && customerDetail.created_by === authStore.user?.id);
 
   $effect(() => {
     void detailRefetchTrigger;
@@ -417,13 +421,25 @@
               <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border {customerStatus(customerDetail).class}">
                 {customerStatus(customerDetail).label}
               </span>
+              {#if customerDetail.is_walking_customer}
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border bg-violet-100 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-700">
+                  {$_('customerWalkInBadge')}
+                </span>
+              {:else if customerDetail.walking_customer_id}
+                <span class="text-xs text-violet-600 dark:text-violet-400">{$_('customerWasWalkIn')}</span>
+              {/if}
             </div>
+            {#if customerDetail.is_walking_customer}
+              <p class="text-xs text-muted-foreground mt-1">
+                {$_('customerWalkInTraced', { values: { count: customerDetail.attached_customers_aggregate?.aggregate?.count ?? 0 } })}
+              </p>
+            {/if}
             <div class="flex items-center gap-4 mt-1">
               <span class="text-xs sm:text-sm text-muted-foreground">
-                {customerDetail.phone_number ?? "-"}
+                {customerDetail.phone_number || "-"}
               </span>
               <span class="text-xs sm:text-sm text-muted-foreground">
-                {customerDetail.address ?? "-"}
+                {customerDetail.address || "-"}
               </span>
               <span class="text-xs sm:text-sm text-muted-foreground">
                 {$_('settingsLanguage')}: {languageLabel(customerDetail.preferred_language)}
@@ -444,15 +460,16 @@
           <Icon iconName="icon/hand-coins" size={16} class="mr-2" />
           {$_('creditAddTitle')}
         </Button>
-        <Button
-          variant="outline"
-          class="border-border text-foreground text-xs sm:text-base"
-          disabled={!customerDetail}
-          onclick={() => (isEditModalOpen = true)}
-        >
-          <Icon iconName="icon/edit" size={16} class="mr-2" />
-          {$_('customerFormEdit')}
-        </Button>
+        {#if canEdit}
+          <Button
+            variant="outline"
+            class="border-border text-foreground text-xs sm:text-base"
+            onclick={() => (isEditModalOpen = true)}
+          >
+            <Icon iconName="icon/edit" size={16} class="mr-2" />
+            {$_('customerFormEdit')}
+          </Button>
+        {/if}
         <Button
           class="bg-[var(--primary-blue)] text-white text-xs sm:text-base hover:opacity-90"
           onclick={() => (isSmsModalOpen = true)}
@@ -466,7 +483,7 @@
 
   <!-- Which branch the customer belongs to (only that branch's merchants see them). -->
   {#if customerId}
-    <CustomerBranchCard {customerId} />
+    <CustomerBranchCard {customerId} isWalkIn={!!customerDetail?.is_walking_customer} />
   {/if}
 
   <!-- KPI Cards -->

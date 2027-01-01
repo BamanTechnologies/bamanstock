@@ -1,5 +1,5 @@
 import { browser } from '$app/environment';
-import { PUBLIC_NOTIFICATION_TIME_GAP } from '$env/static/public';
+import { env } from '$env/dynamic/public';
 import { getAuthClient } from '$lib/graphql/client.js';
 import { authStore } from '$lib/stores/auth.svelte.js';
 import { getFirebaseApp, firebaseVapidKey } from '$lib/firebase/client.js';
@@ -10,7 +10,7 @@ import type { MessagePayload, Messaging } from 'firebase/messaging';
 const DEVICE_TOKEN_KEY = 'baman_notification_device_token';
 const LAST_UPSERT_KEY = 'baman_notification_last_upsert';
 
-const timeGap = Number(PUBLIC_NOTIFICATION_TIME_GAP || 120000);
+const timeGap = Number(env.PUBLIC_NOTIFICATION_TIME_GAP || 120000);
 
 let initialized = false;
 let messagingInstance: Messaging | null = null;

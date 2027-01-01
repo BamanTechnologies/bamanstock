@@ -46,6 +46,9 @@
   let defaultUnit = $state("");
   let companyId = $state("");
   let merchantId = $state("");
+  /** The picked merchant's branch: the product goes there, since merchants only see (and receive
+   * stock for) their branch's products. Empty until a merchant is picked in this form. */
+  let merchantBranch = $state("");
   let barcode = $state("");
   let qrCode = $state("");
   let threshold = $state("");
@@ -178,6 +181,7 @@
     defaultUnit = "";
     companyId = "";
     merchantId = "";
+    merchantBranch = "";
     barcode = "";
     qrCode = "";
     threshold = "";
@@ -261,6 +265,7 @@
       default_unit: defaultUnit,
       updated_by: merchantId,
     };
+    if (merchantBranch) object.branch_id = merchantBranch;
 
     // Editing a custom-attribute product saves the rows as they are now, even when all were removed.
     if (Object.keys(attributes).length > 0 || (isEditMode && customAttributes)) {
@@ -396,7 +401,10 @@
               displayLabel={(item) => [item.first_name, item.last_name].filter(Boolean).join(" ")}
               placeholder="Search and select merchant"
               initialValue={merchantId}
-              onSelect={(item) => (merchantId = item?.id ?? "")}
+              onSelect={(item) => {
+                merchantId = item?.id ?? "";
+                merchantBranch = item?.branch ?? "";
+              }}
             />
           </div>
 
